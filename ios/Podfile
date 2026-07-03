@@ -30,5 +30,24 @@ target 'PickeringRoyalHotelCasino' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'fmt'
+
+      target.build_configurations.each do |pod_config|
+        pod_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
+
+    fmt_base = File.join(installer.sandbox.root.to_s, 'fmt', 'include', 'fmt', 'base.h')
+    if File.exist?(fmt_base)
+      fmt_content = File.read(fmt_base)
+      fmt_patched = fmt_content.gsub(/(#\s*define\s+FMT_USE_CONSTEVAL)\s+1/, '\1 0')
+
+      if fmt_patched != fmt_content
+        File.chmod(0644, fmt_base)
+        File.write(fmt_base, fmt_patched)
+      end
+    end
   end
 end
